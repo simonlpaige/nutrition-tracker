@@ -1,6 +1,27 @@
-# Daily Rhythm 0.6 — the worm keeps receipts
+# Daily Rhythm 0.7
 
-Installed on Simon’s Pixel 9 Pro. The update preserves the existing journal. Android 14+ is required. Keep the same signing key for future updates; uninstalling removes private app data.
+Daily Rhythm is an Android 14+ food, digestion and mood journal. Log meals, water, caffeine and other events in one timeline. Review patterns on the phone without a watch, a desktop helper or an account.
+
+## Standalone edition
+
+Build with JDK 17, Android SDK 35 and Build Tools 35.0.0.
+
+```sh
+bash gradlew -Pstandalone :app:assembleDebug
+```
+
+The standalone package uses `com.simon.dailyrhythm.standalone` and starts with an empty journal. It can coexist with the original app. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Without the flag Gradle builds the personal edition with the original application ID. Use the original signing key to update that installation.
+
+* Use Settings → Back up your journal → JSON backup to save a copy in a private location. Restore replaces the destination journal after confirmation. Uninstalling removes local data. Raw Health Connect records and API credentials are excluded.
+* Health Connect and AI help are optional. Automatic estimates require a separately funded API key. Review prompts can be inspected before sharing. No subscriptions or payment processing are included.
+* Download and open `Daily-Rhythm-Preview.html` to try the browser UI. Use sample entries. The preview uses browser storage and lacks Android reminders and Health Connect.
+* Run `node --test tests/*.cjs` and regenerate the preview with `python3 preview.py` after changing the assets.
+
+Before distribution, test the standalone APK on a clean Android device with permissions declined, then check notifications, optional permissions and backup restoration. Verify the app ID, signing and privacy disclosures before release.
+
+## Personal edition notes
+
+The following describes the original 0.6 setup and optional companion. The 0.7 interface and adaptive icon use a sunrise over waves in both editions.
 
 ## Weekly routine
 
@@ -26,7 +47,7 @@ Meals include calories, protein, carbs, fat, fiber, sugar and sodium. The journa
 
 The journal is one continuous timeline of all intake and output, with newer days first. Food forms hide nutrition and private notes in optional details. Vape and orgasm forms keep basic counts prominent and collapse extra detail. Caffeine starts at 8 US fl oz black coffee, approximately 95 mg; edit this for a different drink, portion or caffeine amount. Daily check-in has one “Everything is logged” shortcut, requiring your explicit confirmation. The reminder opens that check-in when the app is visible; tapping the notification opens it directly when closed. Android background restrictions prevent forcing a popup over other apps.
 
-The app and launcher use the gnarly pink bowel-worm on a dark plum background.
+
 
 ## Automatic collection and local backups
 
