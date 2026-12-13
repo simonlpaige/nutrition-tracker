@@ -4,6 +4,8 @@ Daily Rhythm is an Android 14+ food, digestion and mood journal. Log meals, wate
 
 ## Standalone edition
 
+Under Settings → Optional trackers, enable vape sessions and orgasms independently and choose display names. Both start off in standalone and on in personal. Turning a tracker off hides existing events without deleting them. Full JSON backups retain all records. Restoring keeps the destination tracker settings. CSV omits hidden trackers. Sharing either category requires selecting it for that review. Earlier review text is omitted unless all optional categories are included.
+
 Build with JDK 17, Android SDK 35 and Build Tools 35.0.0.
 
 ```sh

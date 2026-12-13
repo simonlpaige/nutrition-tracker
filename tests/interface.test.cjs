@@ -72,3 +72,13 @@ test('only the personal Android package reads companion files',()=>{
   assert.deepEqual(reads,personal?['watch','backup']:[]);
  }
 });
+test('standalone optional shortcuts are off until selected and labels are escaped',()=>{
+ const h=harness();
+ assert.doesNotMatch(h.element('#main').innerHTML,/data-kind="(vapes|orgasms)"/);
+ h.nav('settings');
+ assert.match(h.element('#main').innerHTML,/Optional trackers/);
+ h.element('#main').listeners.submit({target:{id:'tracker-form',fields:{vapes:'on',vapesLabel:'<custom>'}},preventDefault(){}});
+ const screen=harness(h.read()).element('#main').innerHTML;
+ assert.match(screen,/data-kind="vapes">&lt;custom&gt;/);
+ assert.doesNotMatch(screen,/data-kind="orgasms"/);
+});

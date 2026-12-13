@@ -26,3 +26,33 @@ test('caffeine migration preserves existing body records',()=>{const old={vapes:
 test('caffeine dose is nullable and unknown never becomes zero',()=>{const s=C.empty();s.body.caffeine=[B.event('caffeine',{...base(),mg:null,source:'Coffee',amount:'1 cup',basis:'Estimate'})];s.ai.context['2026-09-20']={foodComplete:false,stress:null,caffeineComplete:true};const r=R.buildReview(C.validate(s),{},'2026-09-20',14);assert.equal(r.rows.at(-1).caffeineMg,null);assert.equal(r.events.caffeine[0].basis,'Unknown');assert.doesNotMatch(JSON.stringify(r),/PRIVATE BODY NOTE/);s.body.caffeine=[];assert.equal(R.buildReview(s,{},'2026-09-20',14).rows.at(-1).caffeineMg,0);});
 test('caffeine dose sums once, survives backup and exports',()=>{const s=C.empty();s.body.caffeine=[B.event('caffeine',{...base(),mg:85,source:'Test label',amount:'1 serving',basis:'Label'})];const out=C.validate(JSON.parse(JSON.stringify(s)));assert.equal(out.body.caffeine[0].mg,85);assert.equal(R.buildReview(out,{},'2026-09-20',14).rows.at(-1).caffeineMg,85);assert.match(C.csv(out),/caffeine/);assert.throws(()=>B.event('caffeine',{...base(),mg:-1,source:'Coffee',amount:'',basis:'Estimate'}));});
 
+test('optional tracker choices survive saves, filter CSV and preserve hidden records',()=>{
+ const state=C.empty();
+ state.body.vapes=[B.event('vapes',vape())];
+ state.ai.context[base().day]={foodComplete:true,stress:null,vapeComplete:true};
+ state.trackers=C.trackerSettings({orgasms:{enabled:true,label:'  Personal  '}});
+ const saved=C.validate(state);
+ assert.equal(saved.trackers.orgasms.label,'Personal');
+ assert.equal(saved.trackers.vapes.enabled,false);
+ assert.equal(C.visibleBody(saved,saved.trackers).vapes,undefined);
+ assert.doesNotMatch(C.csv(C.selectedJournal(saved,saved.trackers)),/vape|Fixture product/i);
+ saved.trackers.vapes.enabled=true;
+ assert.equal(C.visibleBody(saved,saved.trackers).vapes[0].hits,2);
+ assert.equal(saved.ai.context[base().day].vapeComplete,true);
+});
+test('review sharing excludes each unchecked category and earlier prose',()=>{
+ const state=C.empty();
+ state.body.vapes=[B.event('vapes',vape())];
+ state.body.orgasms=[{...base(),id:'private-event',count:2}];
+ state.body.moods=[{...base(),id:"m1",context:"Before vape",mood:4},{...base(),id:"m2",context:"After orgasm",mood:7}];
+ state.ai.reviews=[{body:'Earlier private details',end:base().day,days:14}];
+ for(const vapes of [true,false])for(const orgasms of [true,false]){
+  const prefs={vapes:{enabled:vapes},orgasms:{enabled:orgasms}};
+  const report=R.buildReview(C.selectedJournal(state,prefs),{},base().day,14);
+  R.filterOptional(report,prefs);
+  const prompt=R.reviewPrompt(report);
+  assert.equal(/vape|Fixture product|cannabis/i.test(prompt),vapes);
+  assert.equal(/orgasm|private-event/i.test(prompt),orgasms);
+  assert.equal(prompt.includes('Earlier private details'),vapes&&orgasms);
+ }
+});
