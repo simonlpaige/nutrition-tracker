@@ -36,10 +36,10 @@ public class MainActivity extends Activity {
         meals = new MealEstimator(this,this::event);
         readCheckInIntent(getIntent());
         web = new WebView(this);
-        web.setBackgroundColor(0xff191525);
+        web.setBackgroundColor(0xfff6f7f3);
         FrameLayout content = new FrameLayout(this);
-        content.setBackgroundColor(0xff191525);
-        getWindow().getDecorView().setSystemUiVisibility(0);
+        content.setBackgroundColor(0xfff6f7f3);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         content.addView(web, new FrameLayout.LayoutParams(-1, -1));
         content.setOnApplyWindowInsetsListener((v,insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
     private JSONObject status() {
         JSONObject o=new JSONObject();
         try {
-            o.put("native",true).put("reminder",ReminderScheduler.enabled(this))
+            o.put("personal",getPackageName().equals("com.simon.dailyrhythm")).put("native",true).put("reminder",ReminderScheduler.enabled(this))
              .put("notifications",getSystemService(NotificationManager.class).areNotificationsEnabled())
              .put("exact",getSystemService(AlarmManager.class).canScheduleExactAlarms());
         } catch(JSONException ignored) { }
